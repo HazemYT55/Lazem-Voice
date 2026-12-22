@@ -39,6 +39,7 @@
   .badge.ok{background:#123a33;color:var(--acc)}
   .badge.warn{background:#3a2a12;color:var(--acc2)}
   .status{font-size:13px;color:var(--dim);margin-top:10px;min-height:18px}
+  .hint.privacy{color:#ffb02e;border-top:1px solid var(--line);padding-top:10px}
   .hint{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
 </style>
 </head>
@@ -96,6 +97,7 @@
       <input id="vol" type="range" min="0" max="1" step="0.05" value="1">
     </div>
     <p class="hint" data-i18n="hint">أصوات «أونلاين» بتيجي من محرك مجاني ومحتاجة نت. أصوات «جهازك» شغالة أوفلاين.</p>
+    <p class="hint privacy" data-i18n="privacy">تنبيه: لما تختار صوت «أونلاين»، النص اللي بتكتبه بيتبعت لخدمة خارجية (Nutq) عشان تحوّله لصوت. متكتبش فيه أي حاجة خاصة. لو عايز كل حاجة على جهازك، اختار صوت «جهازك».</p>
   </div>
 </main>
 <script>
@@ -106,6 +108,7 @@ const T = {
     voice:'الصوت', refresh:'حدّث الأصوات', text:'النص', play:'تشغيل', stop:'إيقاف',
     rate:'السرعة', pitch:'النبرة', volume:'مستوى الصوت',
     hint:'أصوات «أونلاين» بتيجي من محرك مجاني ومحتاجة نت. أصوات «جهازك» شغالة أوفلاين.',
+    privacy:'تنبيه: لما تختار صوت «أونلاين»، النص اللي بتكتبه بيتبعت لخدمة خارجية (Nutq) عشان تحوّله لصوت. متكتبش فيه أي حاجة خاصة. لو عايز كل حاجة على جهازك، اختار صوت «جهازك».',
     sample:'أهلاً بيك في Lazem Voice. اختار اللهجة والصوت، اكتب كلامك، واضغط تشغيل.',
     d_fusha:'فصحى', d_eg:'مصري', d_sy:'سوري', d_sa:'سعودي', d_en:'إنجليزي',
     voices:'صوت', none:'مفيش صوت للهجة دي', found:'{n} صوت متاح',
@@ -118,6 +121,7 @@ const T = {
     voice:'Voice', refresh:'Refresh voices', text:'Text', play:'Play', stop:'Stop',
     rate:'Rate', pitch:'Pitch', volume:'Volume',
     hint:'“Online” voices come from a free engine and need internet. “Device” voices work offline.',
+    privacy:'Note: with an “online” voice, the text you type is sent to an outside service (Nutq) to be turned into audio. Do not type anything private. For everything to stay on your device, pick a “device” voice.',
     sample:'Welcome to Lazem Voice. Pick a dialect and a voice, type your text, then press Play.',
     d_fusha:'Standard', d_eg:'Egyptian', d_sy:'Syrian', d_sa:'Saudi', d_en:'English',
     voices:'voices', none:'No voice for this dialect', found:'{n} available',
