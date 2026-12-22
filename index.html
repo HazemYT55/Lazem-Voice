@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazem Voice</title>
+<style>
+  :root{--bg:#0b1118;--panel:#131c27;--line:#22303f;--txt:#eaf0f7;--dim:#8fa1b5;--acc:#17b8a6;--acc2:#ffb02e;}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#123 0%,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+  header{padding:16px 18px 6px;text-align:center}
+  .logo{display:inline-flex;align-items:center;gap:10px}
+  .disc{width:34px;height:34px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#06231f;font-weight:800;font-size:18px}
+  h1{font-size:20px;margin:0;letter-spacing:.3px}
+  header p{margin:6px 0 0;color:var(--dim);font-size:13px}
+  .langwrap{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+  .langlabel{font-size:12px;color:var(--dim)}
+  .lang{display:inline-flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .lang button{background:transparent;color:var(--dim);border:0;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .lang button.on{background:var(--acc);color:#06231f}
+  main{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+  select,textarea{width:100%;background:#0d1620;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;font-family:inherit}
+  textarea{min-height:110px;line-height:1.7;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .val{color:var(--acc2);font-variant-numeric:tabular-nums}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  button{border:0;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer}
+  .play{background:var(--acc);color:#06231f}
+  .stop{background:#233140;color:var(--txt)}
+  .ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#0d1620;border:1px solid var(--line);color:var(--txt);padding:9px 16px;border-radius:20px;font-size:14px;cursor:pointer}
+  .chip.on{background:var(--acc);color:#06231f;border-color:var(--acc);font-weight:700}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#1b2a38;color:var(--dim);margin-inline-start:6px}
+  .badge.ok{background:#123a33;color:var(--acc)}
+  .badge.warn{background:#3a2a12;color:var(--acc2)}
+  .status{font-size:13px;color:var(--dim);margin-top:10px;min-height:18px}
+  .hint{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="disc">ل</div><h1>Lazem Voice</h1></div>
+  <p data-i18n="tagline">أصوات عربية بلهجاتها، بسرعة ونبرة تحت إيدك</p>
+  <div class="langwrap">
+    <span class="langlabel" data-i18n="language">اللغة</span>
+    <div class="lang">
+      <button id="btn-ar" class="on" onclick="setLang('ar')">عربي</button>
+      <button id="btn-en" onclick="setLang('en')">English</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <label data-i18n="dialect">اللهجة</label>
+    <div class="chips" id="dialects"></div>
+    <p class="hint" id="dialectNote"></p>
+  </div>
+
+  <div class="card">
+    <label><span data-i18n="voice">الصوت</span> <span id="count" class="badge"></span></label>
+    <select id="voice"></select>
+    <div class="btns" style="margin-top:10px">
+      <button class="ghost" data-i18n="refresh" onclick="refresh()">حدّث الأصوات</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label data-i18n="text">النص</label>
+    <textarea id="text"></textarea>
+    <div class="btns">
+      <button class="play" data-i18n="play" onclick="speak()">تشغيل</button>
+      <button class="stop" data-i18n="stop" onclick="stopAll()">إيقاف</button>
+    </div>
+    <div class="status" id="status"></div>
+    <audio id="audio" style="width:100%;margin-top:10px;display:none" controls></audio>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label><span data-i18n="rate">السرعة</span> <span class="val" id="rateVal">1.0</span></label>
+        <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
+      </div>
+      <div>
+        <label><span data-i18n="pitch">النبرة</span> <span class="val" id="pitchVal">1.0</span></label>
+        <input id="pitch" type="range" min="0" max="2" step="0.1" value="1">
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <label><span data-i18n="volume">مستوى الصوت</span> <span class="val" id="volVal">100%</span></label>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="1">
+    </div>
+    <p class="hint" data-i18n="hint">أصوات «أونلاين» بتيجي من محرك مجاني ومحتاجة نت. أصوات «جهازك» شغالة أوفلاين.</p>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const T = {
+  ar: {
+    tagline:'أصوات عربية بلهجاتها، بسرعة ونبرة تحت إيدك', language:'اللغة', dialect:'اللهجة',
+    voice:'الصوت', refresh:'حدّث الأصوات', text:'النص', play:'تشغيل', stop:'إيقاف',
+    rate:'السرعة', pitch:'النبرة', volume:'مستوى الصوت',
+    hint:'أصوات «أونلاين» بتيجي من محرك مجاني ومحتاجة نت. أصوات «جهازك» شغالة أوفلاين.',
+    sample:'أهلاً بيك في Lazem Voice. اختار اللهجة والصوت، اكتب كلامك، واضغط تشغيل.',
+    d_fusha:'فصحى', d_eg:'مصري', d_sy:'سوري', d_sa:'سعودي', d_en:'إنجليزي',
+    voices:'صوت', none:'مفيش صوت للهجة دي', found:'{n} صوت متاح',
+    loading:'بيحمّل الأصوات…', working:'بيجهّز الصوت…', speaking:'بيتكلم…', done:'خلص.',
+    err:'حصلت مشكلة: ', unsupported:'المتصفح ده مش بيدعم الأصوات.', local:'جهازك', online:'أونلاين',
+    needNet:'محتاج نت عشان تشغّل الأصوات الأونلاين.'
+  },
+  en: {
+    tagline:'Arabic voices in their dialects, with speed and pitch control', language:'Language', dialect:'Dialect',
+    voice:'Voice', refresh:'Refresh voices', text:'Text', play:'Play', stop:'Stop',
+    rate:'Rate', pitch:'Pitch', volume:'Volume',
+    hint:'“Online” voices come from a free engine and need internet. “Device” voices work offline.',
+    sample:'Welcome to Lazem Voice. Pick a dialect and a voice, type your text, then press Play.',
+    d_fusha:'Standard', d_eg:'Egyptian', d_sy:'Syrian', d_sa:'Saudi', d_en:'English',
+    voices:'voices', none:'No voice for this dialect', found:'{n} available',
+    loading:'Loading voices…', working:'Preparing audio…', speaking:'Speaking…', done:'Done.',
+    err:'Error: ', unsupported:'This browser does not support speech.', local:'device', online:'online',
+    needNet:'Internet is needed for online voices.'
+  }
+};
+const DIALECTS = [
+  {id:'fusha', key:'d_fusha', tag:'ar-SA', prefix:'ar-SA'},
+  {id:'eg',    key:'d_eg',    tag:'ar-EG', prefix:'ar-EG'},
+  {id:'sy',    key:'d_sy',    tag:'ar-SY', prefix:'ar-SY'},
+  {id:'sa',    key:'d_sa',    tag:'ar-SA', prefix:'ar-SA'},
+  {id:'en',    key:'d_en',    tag:'en',    prefix:'en'}
+];
+let lang='ar', dialect='eg', online=[], device=[], selected=null, busy=false;
+
+const t = k => T[lang][k];
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+  $('btn-ar').classList.toggle('on', lang==='ar');
+  $('btn-en').classList.toggle('on', lang==='en');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  if (!busy) $('text').value = t('sample');
+  refresh();
+}
+function setLang(l){ lang=l; applyLang(); }
+
+async function loadOnline(){
+  try{
+    const r = await fetch('https://nutq.online/api/voices', {cache:'no-store'});
+    const j = await r.json();
+    online = (j.voices||[]).map(v=>({
+      id: v.id, name: (lang==='ar' ? v.name : v.name_en) || v.name,
+      gender: v.gender
+    }));
+  }catch(e){ online = []; }
+}
+
+function deviceVoices(){ return window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+
+function dialectList(){
+  const d = DIALECTS.find(x=>x.id===dialect);
+  const dv = deviceVoices().filter(v=>{
+    const l=(v.lang||'').toLowerCase().replace('_','-');
+    return d.prefix==='en' ? l.startsWith('en') : l===d.tag.toLowerCase();
+  }).map(v=>({id:'dev:'+v.name, name:v.name+' — '+t('local'), kind:'device', voice:v}));
+  const on = online.filter(v=> (v.id||'').toLowerCase().startsWith(d.prefix.toLowerCase()))
+                   .map(v=>({id:'on:'+v.id, name:v.name+' — '+t('online'), kind:'online', voiceId:v.id}));
+  return on.concat(dv);
+}
+
+function renderDialects(){
+  const box=$('dialects'); box.innerHTML='';
+  DIALECTS.forEach(d=>{
+    const has = online.some(v=>(v.id||'').toLowerCase().startsWith(d.prefix.toLowerCase())) || deviceVoices().some(v=>{
+      const l=(v.lang||'').toLowerCase().replace('_','-');
+      return d.prefix==='en' ? l.startsWith('en') : l===d.tag.toLowerCase();
+    });
+    const b=document.createElement('button');
+    b.className='chip'+(dialect===d.id?' on':'');
+    b.textContent=t(d.key)+(has?'':' ·');
+    b.onclick=()=>{ dialect=d.id; refresh(); };
+    box.appendChild(b);
+  });
+}
+
+function refresh(){
+  renderDialects();
+  const list = dialectList();
+  const sel = $('voice'); sel.innerHTML='';
+  if (!list.length){
+    const o=document.createElement('option'); o.textContent=t('none'); sel.appendChild(o);
+  }
+  list.forEach((v,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=v.name; sel.appendChild(o); });
+  $('count').textContent = list.length + ' ' + t('voices');
+  $('dialectNote').textContent = list.length ? t('found').replace('{n}', list.length) : t('none');
+}
+
+async function speak(){
+  stopAll();
+  const list = dialectList();
+  const pick = list[Number($('voice').value)||0];
+  if (!pick){ $('status').textContent = t('none'); return; }
+  const text = $('text').value.slice(0, 3000);
+  busy = true;
+
+  if (pick.kind === 'device'){
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = pick.voice; u.lang = pick.voice.lang;
+    u.rate = Number($('rate').value); u.pitch = Number($('pitch').value); u.volume = Number($('vol').value);
+    u.onstart = ()=> $('status').textContent = t('speaking');
+    u.onend = ()=>{ busy=false; $('status').textContent = t('done'); };
+    u.onerror = e=>{ busy=false; $('status').textContent = t('err')+e.error; };
+    speechSynthesis.speak(u);
+    return;
+  }
+
+  $('status').textContent = t('working');
+  try{
+    const r = await fetch('https://nutq.online/api/generate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ voice: pick.voiceId, text })
+    });
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = $('audio');
+    a.src = url; a.style.display='block';
+    a.playbackRate = Math.min(2, Math.max(0.5, Number($('rate').value)));
+    a.volume = Number($('vol').value);
+    a.onended = ()=>{ busy=false; $('status').textContent = t('done'); };
+    await a.play();
+    $('status').textContent = t('speaking');
+  }catch(e){
+    $('status').textContent = t('err') + e.message;
+  } finally { busy = false; }
+}
+
+function stopAll(){
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  const a=$('audio'); a.pause(); a.style.display='none'; a.src='';
+  $('status').textContent='';
+}
+
+['rate','pitch','vol'].forEach(id=>{
+  const el=$(id), out=$(id+'Val');
+  el.addEventListener('input', ()=>{
+    out.textContent = id==='vol' ? Math.round(el.value*100)+'%' : Number(el.value).toFixed(1);
+  });
+});
+
+(async function start(){
+  applyLang();
+  $('status').textContent = t('loading');
+  await loadOnline();
+  refresh();
+  $('status').textContent = '';
+  if (window.speechSynthesis){
+    speechSynthesis.onvoiceschanged = refresh;
+    setTimeout(refresh, 500);
+  }
+  if (location.hash.replace('#','')==='en') setLang('en');
+})();
+</script>
+</body>
+</html>
